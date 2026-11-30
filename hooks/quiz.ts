@@ -134,9 +134,9 @@ export function eligibleIds(filter: SetFilter, examId = DEFAULT_EXAM_ID): string
 /**
  * Draws the next question id. The deck is a shuffled list of every id in
  * `pool` (one exam's questions) not yet shown this cycle; an empty deck is
- * refilled with a fresh shuffle of the pool, so no question repeats until all have been shown. With a set filter the
- * first eligible id is taken; once the cycle holds none, that set's ids are
- * shuffled back in.
+ * refilled with a fresh shuffle of the pool, so no question repeats until all
+ * have been shown. With a set filter the first eligible id is taken; once the
+ * cycle holds none, that set's ids are shuffled back in.
  */
 export function drawFromDeck(
   deck: readonly string[],

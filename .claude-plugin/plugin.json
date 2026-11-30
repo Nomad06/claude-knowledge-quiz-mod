@@ -1,7 +1,7 @@
 {
   "name": "task-quiz",
-  "version": "0.2.0",
-  "description": "Shows you a random Claude practice question above the prompt each time you start a task, just for you: the model never sees it.",
+  "version": "0.3.0",
+  "description": "Practice questions for Claude certification exams above the prompt each time you start a task, plus timed mock exams. Just for you: the model never sees them.",
   "author": {
     "name": "Nomad06",
     "email": "fortune06@yandex.ru"

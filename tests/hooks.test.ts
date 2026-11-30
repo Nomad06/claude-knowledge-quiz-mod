@@ -1,5 +1,5 @@
 import { expect, test } from 'claude-code/testing'
-import type { On, PromptSubmitInput } from 'claude-code'
+import type { On, PromptSubmitInput, RenderElement } from 'claude-code'
 
 import type { QuizPanel } from '../types'
 import { present, questionById } from '../hooks/quiz'
@@ -518,4 +518,19 @@ test('/quiz-reset on another exam leaves July, old saves included, alone', async
   expect(w.store.get('stats')).toEqual(OLD_STATE.stats)
   expect(w.store.get('deck')).toEqual(OLD_STATE.deck)
   expect(w.store.get('exam')).toBe('ccdv-p')
+})
+
+test('a question left on screen by version 0.2.0 is dropped without breaking the band', async ($, on) => {
+  const w = world(on)
+  // What the old code kept in `$.state`, which outlives a reload: a numeric id.
+  const old = { kind: 'question', qid: 5, order: [0, 1, 2, 3], selected: [], isGraded: false, isCorrect: false }
+  on('state.get', { plugin: 'task-quiz', key: 'panel' }, () => ({ value: { value: old, version: 1 } }))
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+    return h(Text, {}, 'engine') as RenderElement
+  })
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  expect((await ui.find({ type: 'Text', text: /engine/ }))?.text).toBe('engine')
+  expect(w.panels).toHaveLength(0)
+  await ui.unmount()
 })

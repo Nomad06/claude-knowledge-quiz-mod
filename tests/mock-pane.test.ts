@@ -253,3 +253,37 @@ test('a mock taken over by another session stops here without overwriting it', a
   await w.clock.advance(10 * MINUTE)
   expect(w.saved()).toEqual(theirs)
 })
+
+test('after a reload the mock is left paused, and resumes with the same time', async ($, on) => {
+  const w = world(on)
+  on('command.register', ($, e) => ({ value: { command: e.name } }))
+  on('session.start', ($, e) => ({ cwd: e.cwd }))
+  await $.command.run(command('quiz-mock'))
+  await w.clock.advance(MINUTE)
+  // A reload keeps `$.state` and runs session.start again.
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await w.clock.advance(30 * MINUTE)
+  expect(w.saved()!.remainingMs).toBe(119 * MINUTE)
+  await $.prompt.submit(typed('task'))
+  expect(w.panel()?.kind).toBe('question') // practice is back while the mock is paused
+  await $.command.run(command('quiz-mock', 'resume'))
+  await w.clock.advance(MINUTE)
+  expect(w.saved()!.remainingMs).toBe(118 * MINUTE)
+})
+
+test('choosing another exam leaves the running mock on its own exam', async ($, on) => {
+  const w = world(on)
+  await $.command.run(command('quiz-mock'))
+  await $.command.run(command('quiz-exam', 'ccar-p'))
+  await w.clock.advance(MINUTE)
+  expect(w.saved()!.examId).toBe(JULY)
+  expect(w.saved()!.remainingMs).toBe(119 * MINUTE)
+})
+
+test('/quiz-mock with an unknown word only explains itself', async ($, on) => {
+  const w = world(on)
+  await $.command.run(command('quiz-mock', 'stop'))
+  expect(w.saved()).toBeUndefined()
+  expect(w.opened).toEqual([])
+  expect(w.toasts.join(' ')).toContain('Usage: /quiz-mock')
+})
