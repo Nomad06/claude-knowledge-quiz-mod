@@ -2,7 +2,7 @@
 
 A Claude Code mod that shows you a random practice question in a band above the prompt every time you start a task. The quiz is for you alone: your prompt reaches the model unchanged, nothing about the quiz enters the model's context, and the question is drawn only after your task has started, so it never delays or blocks it.
 
-176 questions across six practice sets are bundled with the mod (the July-guide profile); it fetches nothing at run time. Five more exam banks are bundled and listed in `hooks/registry.ts`, not yet selectable.
+176 questions across six practice sets are bundled with the mod (the July-guide profile); it fetches nothing at run time. Five more exam banks are bundled; `/quiz-exam` chooses between the six.
 
 ## Install
 
@@ -23,7 +23,7 @@ From a local copy instead: `claude plugin marketplace add ./task-quiz`, then `/p
 - After grading you see ✓/✗ on your choices, → on a correct option you missed, the explanation, and **Next question** / **Dismiss**.
 - Options are reshuffled every time a question is shown.
 - A deck of question ids is kept across sessions, so nothing repeats until every question has been shown.
-- The status line reads `Quiz <correct>/<answered> · streak <n>`.
+- The status line reads `Quiz <correct>/<answered> · streak <n>`, plus the exam id when it isn't the July-guide one.
 
 On the terminal and desktop the quiz draws in the band above the prompt. The Claude mobile app (and VS Code) has no such band, so there the quiz opens in a pane.
 
@@ -32,8 +32,9 @@ On the terminal and desktop the quiz draws in the band above the prompt. The Cla
 | `/quiz` | Show a question now (works even while paused) |
 | `/quiz-off`, `/quiz-on` | Pause or resume the per-task question |
 | `/quiz-stats` | Overall accuracy and up to 3 weakest domains (5+ answers each) |
-| `/quiz-set <1-6\|all>` | Limit questions to one practice set |
-| `/quiz-reset` | Clear stats and the deck |
+| `/quiz-exam [id]` | Choose the exam (no id: pick from a list). Stats and the deck are kept per exam |
+| `/quiz-set <1-6\|all>` | Limit questions to one practice set (July-guide exam only) |
+| `/quiz-reset` | Clear the chosen exam's stats and deck |
 
 Commands answer in the band and as toasts rather than as transcript text, so the model never reads them.
 

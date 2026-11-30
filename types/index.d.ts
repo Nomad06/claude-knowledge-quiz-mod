@@ -18,11 +18,16 @@ export type QuizStatsPanel = {
   correct: number
   streak: number
   weakest: QuizDomainRow[]
-  setLabel: string
+  examName: string
+  /** The set filter in words; null for an exam without practice sets. */
+  setLabel: string | null
   isPaused: boolean
 }
 
-export type QuizPanel = QuizQuestionPanel | QuizStatsPanel | null
+/** The /quiz-exam picker. */
+export type QuizExamsPanel = { kind: 'exams'; current: string }
+
+export type QuizPanel = QuizQuestionPanel | QuizStatsPanel | QuizExamsPanel | null
 
 declare module 'claude-code' {
   interface PluginState {

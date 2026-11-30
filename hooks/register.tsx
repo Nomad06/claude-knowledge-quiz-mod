@@ -1,15 +1,19 @@
 import { atom, read, update } from 'claude-code'
 import type { Elements, EngineInterface, PromptOrigin, Register, RenderElement } from 'claude-code'
 
-import type { QuizPanel, QuizQuestionPanel, QuizStatsPanel } from '../types'
+import type { QuizExamsPanel, QuizPanel, QuizQuestionPanel, QuizStatsPanel } from '../types'
 import {
   LETTERS,
   MIN_ANSWERS,
   drawFromDeck,
   eligibleIds,
   everyN,
+  examIdOf,
   grade,
+  hasSets,
+  idsFor,
   isQuizCommand,
+  parseExamArg,
   parseSetArg,
   percent,
   present,
@@ -24,21 +28,25 @@ import {
   weakestDomains,
 } from './quiz'
 import type { SetFilter, Stats } from './quiz'
-import { DEFAULT_EXAM_ID } from './registry'
+import { DEFAULT_EXAM_ID, EXAMS, examById } from './registry'
 
 const PANE = 'task-quiz'
 
 const panel = atom({ plugin: 'task-quiz', key: 'panel' } as const, null)
 const summary = atom({ plugin: 'task-quiz', key: 'summary' } as const, 'Quiz 0/0 · streak 0')
 
-// $.store keys (kept across sessions). The deck and stats are kept per exam.
+// $.store keys (kept across sessions).
 const K = {
-  deck: `deck:${DEFAULT_EXAM_ID}`,
-  stats: `stats:${DEFAULT_EXAM_ID}`,
+  exam: 'exam',
   paused: 'paused',
   set: 'set',
   tasks: 'taskCount',
 } as const
+
+/** The deck and stats are kept per exam. */
+function examKey(name: keyof typeof LEGACY, examId: string): string {
+  return `${name}:${examId}`
+}
 
 /**
  * Where version 0.2.0 kept the July-guide deck and stats. They are read until the
@@ -63,18 +71,27 @@ async function getSet($: $): Promise<SetFilter> {
   return typeof v === 'number' && v >= 0 && v <= 6 ? v : 0
 }
 
-async function getSaved($: $, name: keyof typeof LEGACY): Promise<unknown> {
-  return (await $.store.get(K[name])) ?? (await $.store.get(LEGACY[name]))
+/** The chosen exam; July until one is chosen, or if the saved one is gone. */
+async function getExam($: $): Promise<string> {
+  const v = await $.store.get(K.exam)
+  return (typeof v === 'string' ? examById(v)?.id : undefined) ?? DEFAULT_EXAM_ID
 }
 
-async function getStats($: $): Promise<Stats> {
-  return readStats(await getSaved($, 'stats'))
+async function getSaved($: $, name: keyof typeof LEGACY, examId: string): Promise<unknown> {
+  const saved = await $.store.get(examKey(name, examId))
+  if (saved !== undefined || examId !== DEFAULT_EXAM_ID) return saved
+  return $.store.get(LEGACY[name])
+}
+
+async function getStats($: $, examId: string): Promise<Stats> {
+  return readStats(await getSaved($, 'stats', examId), examId)
 }
 
 /** Recomputes the status line from the store and shows it. */
 async function refreshSummary($: $): Promise<void> {
-  const [stats, isPaused, filter] = await Promise.all([getStats($), getPaused($), getSet($)])
-  const line = summaryLine(stats, isPaused, filter)
+  const examId = await getExam($)
+  const [stats, isPaused, filter] = await Promise.all([getStats($, examId), getPaused($), getSet($)])
+  const line = summaryLine(stats, isPaused, filter, examId)
   await update($, summary, () => line)
   $.ui.status(line)
 }
@@ -111,11 +128,12 @@ async function closePane($: $): Promise<void> {
 
 /** Draws the next question from the deck (replacing whatever is on screen). */
 async function showNext($: $): Promise<boolean> {
-  const filter = await getSet($)
-  const drawn = drawFromDeck(readDeck(await getSaved($, 'deck')), eligibleIds(filter), Math.random)
+  const [examId, filter] = await Promise.all([getExam($), getSet($)])
+  const deck = readDeck(await getSaved($, 'deck', examId))
+  const drawn = drawFromDeck(deck, eligibleIds(filter, examId), Math.random, idsFor(examId))
   const q = drawn && questionById(drawn.id)
   if (!drawn || !q) return false
-  await $.store.set(K.deck, drawn.deck)
+  await $.store.set(examKey('deck', examId), drawn.deck)
   const next: QuizQuestionPanel = {
     kind: 'question',
     qid: q.id,
@@ -140,8 +158,10 @@ async function onTask($: $, every: number): Promise<void> {
 
 // ── Answering ────────────────────────────────────────────────────────────
 
+type Graded = { questionId: string; domain: string; isCorrect: boolean }
+
 async function choose($: $, pos: number): Promise<void> {
-  let graded: { domain: string; isCorrect: boolean } | undefined
+  let graded: Graded | undefined
   await update($, panel, p => {
     graded = undefined
     if (p === null || p.kind !== 'question' || p.isGraded) return p
@@ -149,36 +169,54 @@ async function choose($: $, pos: number): Promise<void> {
     if (!q) return p
     if (q.pick === 1) {
       const isCorrect = grade(q, p.order, [pos])
-      graded = { domain: q.domain, isCorrect }
+      graded = { questionId: q.id, domain: q.domain, isCorrect }
       return { ...p, selected: [pos], isGraded: true, isCorrect }
     }
     return { ...p, selected: toggle(p.selected, pos, q.pick) }
   })
-  if (graded) await saveAnswer($, graded.domain, graded.isCorrect)
+  if (graded) await saveAnswer($, graded)
 }
 
 async function submit($: $): Promise<void> {
-  let graded: { domain: string; isCorrect: boolean } | undefined
+  let graded: Graded | undefined
   await update($, panel, p => {
     graded = undefined
     if (p === null || p.kind !== 'question' || p.isGraded) return p
     const q = questionById(p.qid)
     if (!q || p.selected.length !== q.pick) return p
     const isCorrect = grade(q, p.order, p.selected)
-    graded = { domain: q.domain, isCorrect }
+    graded = { questionId: q.id, domain: q.domain, isCorrect }
     return { ...p, isGraded: true, isCorrect }
   })
-  if (graded) await saveAnswer($, graded.domain, graded.isCorrect)
+  if (graded) await saveAnswer($, graded)
 }
 
-async function saveAnswer($: $, domain: string, isCorrect: boolean): Promise<void> {
-  await $.store.set(K.stats, recordAnswer(await getStats($), domain, isCorrect))
+async function saveAnswer($: $, { questionId, domain, isCorrect }: Graded): Promise<void> {
+  const examId = examIdOf(questionId)
+  const stats = recordAnswer(await getStats($, examId), domain, isCorrect)
+  await $.store.set(examKey('stats', examId), stats)
   await refreshSummary($)
 }
 
 async function dismiss($: $): Promise<void> {
   await update($, panel, () => null)
   await closePane($)
+}
+
+// ── Choosing an exam ─────────────────────────────────────────────────────
+
+/** Switches practice to an exam. Whatever is on screen from before is closed. */
+async function selectExam($: $, examId: string): Promise<void> {
+  const isChanged = examId !== (await getExam($))
+  await $.store.set(K.exam, examId)
+  let isClosed = false
+  await update($, panel, p => {
+    isClosed = p !== null && (isChanged || p.kind === 'exams')
+    return isClosed ? null : p
+  })
+  if (isClosed) await closePane($)
+  await refreshSummary($)
+  toast($, `Quiz exam: ${examById(examId)?.name ?? examId}`)
 }
 
 // ── Drawing ──────────────────────────────────────────────────────────────
@@ -221,7 +259,11 @@ function drawQuestion($: $, ui: Table, p: QuizQuestionPanel, line: string): Rend
             {q.domain}
           </Text>
         </Box>
-        <Text dimColor>· {q.set}</Text>
+        {(q.set ?? q.skill) !== undefined ? (
+          <Box key="source">
+            <Text dimColor>· {q.set ?? q.skill}</Text>
+          </Box>
+        ) : null}
         {q.pick === 2 ? (
           <Box key="pick2">
             <Text bold color="warning">
@@ -268,7 +310,7 @@ function drawStats($: $, ui: Table, s: QuizStatsPanel): RenderElement {
     <Box flexDirection="column">
       <Box key="title">
         <Text bold color="claude">
-          Quiz stats
+          Quiz stats · {s.examName}
         </Text>
       </Box>
       <Box key="overall">
@@ -280,7 +322,7 @@ function drawStats($: $, ui: Table, s: QuizStatsPanel): RenderElement {
       </Box>
       <Box key="filter">
         <Text dimColor>
-          Questions from {s.setLabel}
+          {s.setLabel === null ? 'Questions from the whole bank' : `Questions from ${s.setLabel}`}
           {s.isPaused ? ' · per-task quiz paused' : ''}
         </Text>
       </Box>
@@ -304,8 +346,31 @@ function drawStats($: $, ui: Table, s: QuizStatsPanel): RenderElement {
   )
 }
 
+function drawExams($: $, ui: Table, p: QuizExamsPanel): RenderElement {
+  const { Box, Text, Button } = ui
+  return (
+    <Box flexDirection="column">
+      <Box key="title">
+        <Text bold color="claude">
+          Choose an exam
+        </Text>
+      </Box>
+      {EXAMS.map(e => (
+        <Button key={`exam-${e.id}`} plain onPress={() => selectExam($, e.id)}>
+          {e.id === p.current ? '● ' : '○ '}
+          <Text bold>{e.id}</Text> {e.name} · {e.items} items
+        </Button>
+      ))}
+      <Box flexDirection="row">
+        <Button key="dismiss" label="Dismiss" onPress={() => dismiss($)} />
+      </Box>
+    </Box>
+  )
+}
+
 function drawPanel($: $, ui: Table, p: QuizPanel, line: string): RenderElement | undefined {
   if (p === null) return undefined
+  if (p.kind === 'exams') return drawExams($, ui, p)
   return p.kind === 'question' ? drawQuestion($, ui, p, line) : drawStats($, ui, p)
 }
 
@@ -340,8 +405,14 @@ export const register: Register = (on, options) => {
         immediate: true,
       }),
       $.command.register({
+        name: 'quiz-exam',
+        description: 'Choose which exam the quiz asks about',
+        argumentHint: '[exam-id]',
+        immediate: true,
+      }),
+      $.command.register({
         name: 'quiz-reset',
-        description: 'Clear quiz stats and the question deck',
+        description: "Clear the chosen exam's quiz stats and deck",
         immediate: true,
       }),
     ])
@@ -383,14 +454,16 @@ export const register: Register = (on, options) => {
   })
 
   on('command.run', { command: 'quiz-stats' }, async $ => {
-    const [stats, isPaused, filter] = await Promise.all([getStats($), getPaused($), getSet($)])
+    const examId = await getExam($)
+    const [stats, isPaused, filter] = await Promise.all([getStats($, examId), getPaused($), getSet($)])
     const view: QuizStatsPanel = {
       kind: 'stats',
       answered: stats.answered,
       correct: stats.correct,
       streak: stats.streak,
       weakest: weakestDomains(stats, 3),
-      setLabel: setLabel(filter),
+      examName: examById(examId)?.name ?? examId,
+      setLabel: hasSets(examId) ? setLabel(filter) : null,
       isPaused,
     }
     await update($, panel, () => view)
@@ -398,7 +471,24 @@ export const register: Register = (on, options) => {
     return {}
   })
 
+  on('command.run', { command: 'quiz-exam' }, async ($, e) => {
+    if (e.args.trim() === '') {
+      const picker: QuizExamsPanel = { kind: 'exams', current: await getExam($) }
+      await update($, panel, () => picker)
+      await openPaneIfNeeded($)
+      return {}
+    }
+    const examId = parseExamArg(e.args)
+    if (examId === undefined) toast($, `Unknown exam. Use one of: ${EXAMS.map(x => x.id).join(', ')}`)
+    else await selectExam($, examId)
+    return {}
+  })
+
   on('command.run', { command: 'quiz-set' }, async ($, e) => {
+    if (!hasSets(await getExam($))) {
+      toast($, 'This exam has no practice sets; questions come from the whole bank.')
+      return {}
+    }
     const filter = parseSetArg(e.args)
     if (filter === undefined) {
       toast($, 'Usage: /quiz-set <1-6|all>')
@@ -411,10 +501,12 @@ export const register: Register = (on, options) => {
   })
 
   on('command.run', { command: 'quiz-reset' }, async $ => {
-    const keys = [K.stats, K.deck, K.tasks, LEGACY.stats, LEGACY.deck]
+    const examId = await getExam($)
+    const keys = [examKey('stats', examId), examKey('deck', examId), K.tasks]
+    if (examId === DEFAULT_EXAM_ID) keys.push(LEGACY.stats, LEGACY.deck)
     await Promise.all(keys.map(key => $.store.delete(key)))
     await refreshSummary($)
-    toast($, 'Quiz stats and deck cleared.')
+    toast($, `Quiz stats and deck cleared for ${examById(examId)?.name ?? examId}.`)
     return {}
   })
 

@@ -3,6 +3,7 @@ import type { On, PromptSubmitInput } from 'claude-code'
 
 import type { QuizPanel } from '../types'
 import { present, questionById } from '../hooks/quiz'
+import { EXAMS, questionsFor } from '../hooks/registry'
 
 const BAND = {
   plugin: 'task-quiz',
@@ -374,4 +375,147 @@ test('/quiz-reset clears old and new saves, so old stats do not come back', asyn
   await $.command.run(command('quiz-stats'))
   const view = w.panel()
   expect(view?.kind === 'stats' && view.answered).toBe(0)
+})
+
+// ── Choosing an exam ─────────────────────────────────────────────────────
+
+function shownQuestion(w: World) {
+  const shown = w.panel()
+  if (shown?.kind !== 'question') throw new Error('no question')
+  const q = questionById(shown.qid)
+  if (!q) throw new Error('unknown question')
+  return { shown, q, right: present(q, shown.order).correct }
+}
+
+test('with no exam chosen, practice uses July and stores no choice', async ($, on) => {
+  const w = world(on)
+  await $.command.run(command('quiz'))
+  expect(shownQuestion(w).q.id.startsWith(`${JULY}:`)).toBe(true)
+  expect(w.store.has('exam')).toBe(false)
+})
+
+test('an unknown saved exam falls back to July', async ($, on) => {
+  const w = world(on, { exam: 'gone' })
+  await $.command.run(command('quiz'))
+  expect(shownQuestion(w).q.id.startsWith(`${JULY}:`)).toBe(true)
+})
+
+test('/quiz-exam <id> switches practice to that exam and drops the question on screen', async ($, on) => {
+  const w = world(on)
+  await $.command.run(command('quiz'))
+  const answer = await $.command.run(command('quiz-exam', ' CCDV-P '))
+  expect(answer.text).toBeUndefined()
+  expect(w.store.get('exam')).toBe('ccdv-p')
+  expect(w.panel()).toBeNull()
+  await $.prompt.submit(typed('task'))
+  expect(shownQuestion(w).q.id.startsWith('ccdv-p:')).toBe(true)
+})
+
+test('/quiz-exam with an unknown id changes nothing', async ($, on) => {
+  const w = world(on, { exam: 'ccar-f' })
+  await $.command.run(command('quiz-exam', 'nope'))
+  expect(w.store.get('exam')).toBe('ccar-f')
+})
+
+for (const surface of ['terminal', 'desktop'] as const) {
+  test(`/quiz-exam alone lists every exam to pick from (${surface})`, async ($, on) => {
+    const w = world(on)
+    await $.command.run(command('quiz-exam'))
+    expect(w.panel()).toEqual({ kind: 'exams', current: JULY })
+    const ui = await $.ui.mount({ ...BAND, surface })
+    expect(await ui.findAll({ type: 'Button' })).toHaveLength(EXAMS.length + 1) // plus Dismiss
+    await ui.press({ key: 'exam-ccao-f' })
+    expect(w.store.get('exam')).toBe('ccao-f')
+    expect(w.panel()).toBeNull()
+    await ui.unmount()
+  })
+}
+
+test('another exam never repeats a question and keeps its own deck', async ($, on) => {
+  const w = world(on, { exam: 'ccdv-p', [`deck:${JULY}`]: [`${JULY}:004`] })
+  const seen = new Set<string>()
+  for (let i = 0; i < questionsFor('ccdv-p').length; i++) {
+    await $.command.run(command('quiz'))
+    seen.add(shownQuestion(w).q.id)
+    const deck = w.store.get('deck:ccdv-p') as string[]
+    expect(deck.every(id => id.startsWith('ccdv-p:'))).toBe(true)
+    expect(deck).toHaveLength(200 - seen.size)
+  }
+  expect(seen.size).toBe(200)
+  expect(w.store.get(`deck:${JULY}`)).toEqual([`${JULY}:004`]) // July's deck is untouched
+})
+
+test('another exam does not read the old July save', async ($, on) => {
+  const w = world(on, { ...OLD_STATE, exam: 'ccdv-p' })
+  await $.command.run(command('quiz-stats'))
+  const view = w.panel()
+  expect(view?.kind === 'stats' && view.answered).toBe(0)
+  await $.command.run(command('quiz'))
+  expect(shownQuestion(w).q.id.startsWith('ccdv-p:')).toBe(true)
+})
+
+test('stats are kept per exam and /quiz-stats follows the chosen one', async ($, on) => {
+  const w = world(on, OLD_STATE)
+  await $.command.run(command('quiz-exam', 'ccdv-f'))
+  await $.command.run(command('quiz'))
+  const { q, right } = shownQuestion(w)
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  for (const pos of right) await ui.press({ key: `opt-${pos}` })
+  if (q.pick === 2) await ui.press({ key: 'submit' })
+  expect((await ui.find({ key: 'summary' }))?.text).toContain('Quiz 1/1 · streak 1 · CCDV-F')
+  expect(w.store.get('stats:ccdv-f')).toEqual({
+    answered: 1,
+    correct: 1,
+    streak: 1,
+    domains: { [q.domain]: { correct: 1, answered: 1 } },
+  })
+  expect(w.store.has(`stats:${JULY}`)).toBe(false)
+
+  await $.command.run(command('quiz-stats'))
+  expect((await ui.find({ key: 'title' }))?.text).toContain('Claude Certified Developer – Foundations')
+  expect((await ui.find({ key: 'overall' }))?.text).toContain('1/1')
+  expect((await ui.find({ key: 'filter' }))?.text).not.toContain('sets')
+
+  await $.command.run(command('quiz-exam', JULY))
+  await $.command.run(command('quiz-stats'))
+  expect((await ui.find({ key: 'title' }))?.text).toContain('July 2026 guide')
+  expect((await ui.find({ key: 'overall' }))?.text).toContain('7/12')
+  await ui.unmount()
+})
+
+test('domain names of other exams are left as the bank spells them', async ($, on) => {
+  const w = world(on, {
+    exam: 'ccdv-f',
+    'stats:ccdv-f': { answered: 5, correct: 0, streak: 0, domains: { 'Tools and MCP': { correct: 0, answered: 5 } } },
+  })
+  await $.command.run(command('quiz-stats'))
+  const view = w.panel()
+  expect(view?.kind === 'stats' && view.weakest.map(d => d.domain)).toEqual(['Tools and MCP'])
+})
+
+test('a question without a practice set shows its skill instead', async ($, on) => {
+  const w = world(on, { exam: 'ccar-f' })
+  await $.command.run(command('quiz'))
+  const { q } = shownQuestion(w)
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  expect((await ui.find({ key: 'source' }))?.text).toBe(`· ${q.skill}`)
+  await ui.unmount()
+})
+
+test('/quiz-set applies to July only and is ignored by other exams', async ($, on) => {
+  const w = world(on, { exam: 'ccao-f', set: 4 })
+  await $.command.run(command('quiz'))
+  expect(shownQuestion(w).q.id.startsWith('ccao-f:')).toBe(true)
+  await $.command.run(command('quiz-set', '2'))
+  expect(w.store.get('set')).toBe(4)
+})
+
+test('/quiz-reset on another exam leaves July, old saves included, alone', async ($, on) => {
+  const w = world(on, { ...OLD_STATE, exam: 'ccdv-p', 'stats:ccdv-p': OLD_STATE.stats, 'deck:ccdv-p': [] })
+  await $.command.run(command('quiz-reset'))
+  expect(w.store.has('stats:ccdv-p')).toBe(false)
+  expect(w.store.has('deck:ccdv-p')).toBe(false)
+  expect(w.store.get('stats')).toEqual(OLD_STATE.stats)
+  expect(w.store.get('deck')).toEqual(OLD_STATE.deck)
+  expect(w.store.get('exam')).toBe('ccdv-p')
 })
