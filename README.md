@@ -34,9 +34,16 @@ On the terminal and desktop the quiz draws in the band above the prompt. The Cla
 | `/quiz-stats` | Overall accuracy and up to 3 weakest domains (5+ answers each) |
 | `/quiz-exam [id]` | Choose the exam (no id: pick from a list). Stats and the deck are kept per exam |
 | `/quiz-set <1-6\|all>` | Limit questions to one practice set (July-guide exam only) |
+| `/quiz-mock [resume\|new]` | Timed mock of the chosen exam in its own pane. `resume` continues a saved one; `new` discards it |
 | `/quiz-reset` | Clear the chosen exam's stats and deck |
 
 Commands answer in the band and as toasts rather than as transcript text, so the model never reads them.
+
+### Mock exam
+
+`/quiz-mock` draws as many questions as the real exam has, split across domains by weight, with 120 minutes on the clock. Move with Previous and Next, flag questions, and jump around from the Review grid. Nothing is graded until you submit (or time runs out); the result shows percent correct, the 72% pass marker and each domain.
+
+Every answer is saved, so `/quiz-mock resume` works after a restart. The clock runs only while the mock is open: closing or pausing it stops the time. Per-task practice is paused in the session running the mock. Mock answers don't count towards `/quiz-stats`.
 
 **Option** `every` (default 1): show a question on every Nth task. Set it in `/config` or at install.
 

@@ -29,6 +29,7 @@ import {
 } from './quiz'
 import type { SetFilter, Stats } from './quiz'
 import { DEFAULT_EXAM_ID, EXAMS, examById } from './registry'
+import { drawMockPane, isMockRunning, pauseMock, restoreMock, runMockCommand } from './mock-pane'
 
 const PANE = 'task-quiz'
 
@@ -128,6 +129,10 @@ async function closePane($: $): Promise<void> {
 
 /** Draws the next question from the deck (replacing whatever is on screen). */
 async function showNext($: $): Promise<boolean> {
+  if (await isMockRunning($)) {
+    toast($, 'Practice is paused while a mock is running.')
+    return true
+  }
   const [examId, filter] = await Promise.all([getExam($), getSet($)])
   const deck = readDeck(await getSaved($, 'deck', examId))
   const drawn = drawFromDeck(deck, eligibleIds(filter, examId), Math.random, idsFor(examId))
@@ -149,7 +154,7 @@ async function showNext($: $): Promise<boolean> {
 
 /** A task started: count it, and show a question on every Nth one unless paused. */
 async function onTask($: $, every: number): Promise<void> {
-  if (await getPaused($)) return
+  if ((await getPaused($)) || (await isMockRunning($))) return
   const tasks = Number((await $.store.get(K.tasks)) ?? 0) + 1
   await $.store.set(K.tasks, tasks)
   if (tasks % every !== 0) return
@@ -411,11 +416,22 @@ export const register: Register = (on, options) => {
         immediate: true,
       }),
       $.command.register({
+        name: 'quiz-mock',
+        description: 'Take a timed mock of the chosen exam',
+        argumentHint: '[resume|new]',
+        immediate: true,
+      }),
+      $.command.register({
         name: 'quiz-reset',
         description: "Clear the chosen exam's quiz stats and deck",
         immediate: true,
       }),
     ])
+    try {
+      await restoreMock($)
+    } catch {
+      // A mock that can't be restored is still saved.
+    }
     await refreshSummary($)
     return next(e)
   })
@@ -483,6 +499,24 @@ export const register: Register = (on, options) => {
     else await selectExam($, examId)
     return {}
   })
+
+  on('command.run', { command: 'quiz-mock' }, async ($, e) => {
+    if (await runMockCommand($, e.args, await getExam($))) await dismiss($)
+    return {}
+  })
+
+  // Closing the mock's pane stops its clock.
+  on('ui.close', { id: 'task-quiz-mock' }, async ($, e, next) => {
+    const result = await next(e)
+    try {
+      await pauseMock($)
+    } catch {
+      // The answers are saved already; never hold up a close.
+    }
+    return result
+  })
+
+  on('ui.render', { component: 'Pane', requestId: 'task-quiz-mock' }, async ($, e) => drawMockPane($, $.ui.resolve(e)))
 
   on('command.run', { command: 'quiz-set' }, async ($, e) => {
     if (!hasSets(await getExam($))) {
