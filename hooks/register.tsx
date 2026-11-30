@@ -4,6 +4,7 @@ import type { Elements, EngineInterface, PromptOrigin, Register, RenderElement }
 import type { QuizPanel, QuizQuestionPanel, QuizStatsPanel } from '../types'
 import {
   LETTERS,
+  MIN_ANSWERS,
   drawFromDeck,
   eligibleIds,
   everyN,
@@ -273,6 +274,11 @@ function drawStats($: $, ui: Table, s: QuizStatsPanel): RenderElement {
         </Text>
       </Box>
       {s.weakest.length > 0 ? <Text bold>Weakest domains</Text> : null}
+      {s.answered > 0 && s.weakest.length === 0 ? (
+        <Box key="too-few">
+          <Text dimColor>Weak domains appear after {MIN_ANSWERS} answers in a domain.</Text>
+        </Box>
+      ) : null}
       {s.weakest.map((d, i) => (
         <Box key={`weak-${i}`}>
           <Text>

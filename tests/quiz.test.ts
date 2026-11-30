@@ -75,6 +75,12 @@ describe('pick-2 grading', () => {
   })
 })
 
+describe('domains', () => {
+  test('every question uses one of the eight exam domains', () => {
+    expect(new Set(QUESTIONS.map(q => q.domain)).size).toBe(8)
+  })
+})
+
 describe('deck', () => {
   test('never repeats a question before every one has been shown', () => {
     const rng = seededRng(11)

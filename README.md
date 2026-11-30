@@ -31,7 +31,7 @@ On the terminal and desktop the quiz draws in the band above the prompt. The Cla
 | --- | --- |
 | `/quiz` | Show a question now (works even while paused) |
 | `/quiz-off`, `/quiz-on` | Pause or resume the per-task question |
-| `/quiz-stats` | Overall accuracy and your 3 weakest domains |
+| `/quiz-stats` | Overall accuracy and up to 3 weakest domains (5+ answers each) |
 | `/quiz-set <1-6\|all>` | Limit questions to one practice set |
 | `/quiz-reset` | Clear stats and the deck |
 
