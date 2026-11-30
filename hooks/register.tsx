@@ -24,20 +24,27 @@ import {
   weakestDomains,
 } from './quiz'
 import type { SetFilter, Stats } from './quiz'
+import { DEFAULT_EXAM_ID } from './registry'
 
 const PANE = 'task-quiz'
 
 const panel = atom({ plugin: 'task-quiz', key: 'panel' } as const, null)
 const summary = atom({ plugin: 'task-quiz', key: 'summary' } as const, 'Quiz 0/0 · streak 0')
 
-// $.store keys (kept across sessions).
+// $.store keys (kept across sessions). The deck and stats are kept per exam.
 const K = {
-  deck: 'deck',
-  stats: 'stats',
+  deck: `deck:${DEFAULT_EXAM_ID}`,
+  stats: `stats:${DEFAULT_EXAM_ID}`,
   paused: 'paused',
   set: 'set',
   tasks: 'taskCount',
 } as const
+
+/**
+ * Where version 0.2.0 kept the July-guide deck and stats. They are read until the
+ * new key is first written and then left alone; only /quiz-reset removes them.
+ */
+const LEGACY = { deck: 'deck', stats: 'stats' } as const
 
 /** Prompt origins that are the person starting a task (not a notification, peer or plugin). */
 const HUMAN: ReadonlySet<PromptOrigin['kind']> = new Set(['composer', 'bridge', 'sdk', 'slack-ping'])
@@ -56,8 +63,12 @@ async function getSet($: $): Promise<SetFilter> {
   return typeof v === 'number' && v >= 0 && v <= 6 ? v : 0
 }
 
+async function getSaved($: $, name: keyof typeof LEGACY): Promise<unknown> {
+  return (await $.store.get(K[name])) ?? (await $.store.get(LEGACY[name]))
+}
+
 async function getStats($: $): Promise<Stats> {
-  return readStats(await $.store.get(K.stats))
+  return readStats(await getSaved($, 'stats'))
 }
 
 /** Recomputes the status line from the store and shows it. */
@@ -101,7 +112,7 @@ async function closePane($: $): Promise<void> {
 /** Draws the next question from the deck (replacing whatever is on screen). */
 async function showNext($: $): Promise<boolean> {
   const filter = await getSet($)
-  const drawn = drawFromDeck(readDeck(await $.store.get(K.deck)), eligibleIds(filter), Math.random)
+  const drawn = drawFromDeck(readDeck(await getSaved($, 'deck')), eligibleIds(filter), Math.random)
   const q = drawn && questionById(drawn.id)
   if (!drawn || !q) return false
   await $.store.set(K.deck, drawn.deck)
@@ -400,7 +411,8 @@ export const register: Register = (on, options) => {
   })
 
   on('command.run', { command: 'quiz-reset' }, async $ => {
-    await Promise.all([$.store.delete(K.stats), $.store.delete(K.deck), $.store.delete(K.tasks)])
+    const keys = [K.stats, K.deck, K.tasks, LEGACY.stats, LEGACY.deck]
+    await Promise.all(keys.map(key => $.store.delete(key)))
     await refreshSummary($)
     toast($, 'Quiz stats and deck cleared.')
     return {}

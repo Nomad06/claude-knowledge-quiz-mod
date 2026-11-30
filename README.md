@@ -2,7 +2,7 @@
 
 A Claude Code mod that shows you a random practice question in a band above the prompt every time you start a task. The quiz is for you alone: your prompt reaches the model unchanged, nothing about the quiz enters the model's context, and the question is drawn only after your task has started, so it never delays or blocks it.
 
-176 questions across six practice sets are bundled in `hooks/questions.ts`; the mod fetches nothing at run time.
+176 questions across six practice sets are bundled with the mod (the July-guide profile); it fetches nothing at run time. Five more exam banks are bundled and listed in `hooks/registry.ts`, not yet selectable.
 
 ## Install
 
@@ -40,6 +40,8 @@ Commands answer in the band and as toasts rather than as transcript text, so the
 **Option** `every` (default 1): show a question on every Nth task. Set it in `/config` or at install.
 
 ## Development
+
+Question banks live in `banks/<exam>/` (`questions.jsonl`, `guide.json`). The mod can't load JSON, so after editing one run `python3 scripts/generate_banks.py` and commit both it and `hooks/banks/`.
 
 ```
 claude plugin validate .

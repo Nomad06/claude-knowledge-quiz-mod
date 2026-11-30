@@ -2,6 +2,7 @@
 
 import { QUESTIONS } from './questions'
 import type { Question } from './questions'
+import { DEFAULT_EXAM_ID, EXAMS, questionsFor } from './registry'
 
 /** A source of numbers in [0, 1), like Math.random. */
 export type Rng = () => number
@@ -10,11 +11,13 @@ export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as const
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'] as const
 
-export const ALL_IDS: readonly number[] = QUESTIONS.map(q => q.id)
+/** Every id practice mode can draw. */
+export const ALL_IDS: readonly string[] = QUESTIONS.map(q => q.id)
 
-const BY_ID = new Map<number, Question>(QUESTIONS.map(q => [q.id, q]))
+/** Every exam's questions: ids are unique across exams. */
+const BY_ID = new Map<string, Question>(EXAMS.flatMap(e => questionsFor(e.id)).map(q => [q.id, q]))
 
-export function questionById(id: number): Question | undefined {
+export function questionById(id: string): Question | undefined {
   return BY_ID.get(id)
 }
 
@@ -81,7 +84,7 @@ export function toggle(selected: readonly number[], pos: number, pick: number): 
 /** `0` means every set; 1-6 one practice set. */
 export type SetFilter = number
 
-export function setNumber(setName: string): number {
+export function setNumber(setName = ''): number {
   const roman = setName.trim().split(/\s+/).pop() ?? ''
   return ROMAN.indexOf(roman as (typeof ROMAN)[number]) + 1
 }
@@ -97,7 +100,7 @@ export function setLabel(filter: SetFilter): string {
   return filter === 0 ? 'all sets' : `Practice Set ${ROMAN[filter - 1] ?? filter}`
 }
 
-export function eligibleIds(filter: SetFilter): number[] {
+export function eligibleIds(filter: SetFilter): string[] {
   return QUESTIONS.filter(q => filter === 0 || setNumber(q.set) === filter).map(q => q.id)
 }
 
@@ -111,10 +114,10 @@ export function eligibleIds(filter: SetFilter): number[] {
  * shuffled back in.
  */
 export function drawFromDeck(
-  deck: readonly number[],
-  eligible: readonly number[],
+  deck: readonly string[],
+  eligible: readonly string[],
   rng: Rng,
-): { id: number; deck: number[] } | undefined {
+): { id: string; deck: string[] } | undefined {
   if (eligible.length === 0) return undefined
   const known = new Set(ALL_IDS)
   let next = deck.filter(id => known.has(id))
@@ -125,13 +128,20 @@ export function drawFromDeck(
     next = [...next, ...shuffle(eligible, rng)]
     at = next.findIndex(id => wanted.has(id))
   }
-  const id = next[at] as number
+  const id = next[at] as string
   next.splice(at, 1)
   return { id, deck: next }
 }
 
-export function readDeck(value: unknown): number[] {
-  return Array.isArray(value) ? value.filter((v): v is number => typeof v === 'number') : []
+/** The July-guide id for a question saved by its old number. */
+function idFromNumber(n: number): string {
+  return `${DEFAULT_EXAM_ID}:${String(n).padStart(3, '0')}`
+}
+
+/** A saved deck; one saved by number (version 0.2.0 and earlier) becomes July-guide ids. */
+export function readDeck(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap(v => (typeof v === 'string' ? [v] : typeof v === 'number' ? [idFromNumber(v)] : []))
 }
 
 // ── Stats ────────────────────────────────────────────────────────────────

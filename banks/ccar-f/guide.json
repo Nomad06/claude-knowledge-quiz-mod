@@ -1,0 +1,86 @@
+{
+  "exam": "CCAR-F",
+  "name": "Claude Certified Architect – Foundations",
+  "guide": "v1.0, July 2026",
+  "items": 60,
+  "minutes": 120,
+  "passing_score": "720 (scaled 100-1000)",
+  "format": "Scenario-based multiple choice and multiple response; each candidate gets 4 scenarios drawn at random from a bank of 6",
+  "source": "https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification",
+  "source_notes": "Official guide PDF is distributed from the Partner Academy certification page. Task statements cross-checked against a public copy of the official guide (https://www.slideshare.net/slideshow/claude-certified-architect-foundations-certification-exam-guide/286518975) and the v1.0 (July 2026) summaries at https://aicertguides.com/ccar-f and https://www.educative.io/blog/claude-certified-architect-certification-guide. CCAR-F is not part of the 7 December 2026 exam updates.",
+  "scenarios": [
+    "Customer Support Resolution Agent",
+    "Code Generation with Claude Code",
+    "Multi-Agent Research System",
+    "Developer Productivity with Claude",
+    "Claude Code for Continuous Integration",
+    "Structured Data Extraction"
+  ],
+  "domains": [
+    {
+      "name": "Agentic Architecture & Orchestration",
+      "weight": 27,
+      "target": 54,
+      "skills": [
+        "Design and implement agentic loops for autonomous task execution: continue on stop_reason tool_use, stop on end_turn, append tool results to history; avoid parsing text or arbitrary caps as the main stop signal",
+        "Orchestrate multi-agent systems with coordinator-subagent patterns: hub-and-spoke routing through the coordinator, isolated subagent context, dynamic subagent selection, gap-checking and re-delegation",
+        "Configure subagent invocation, context passing, and spawning: subagent-spawning tool in allowedTools, explicit context in the prompt, AgentDefinition descriptions and tool limits, parallel spawning, goal-based prompts",
+        "Implement multi-step workflows with enforcement and handoff patterns: programmatic prerequisite gates instead of prompt-only rules, splitting multi-concern requests, structured human handoff summaries",
+        "Apply Agent SDK hooks for tool call interception and data normalization: PostToolUse normalization of tool results, PreToolUse policy blocks and redirects, hooks over prompts for guaranteed compliance",
+        "Design task decomposition strategies for complex workflows: fixed prompt chains for predictable work, dynamic adaptive decomposition for open-ended work, per-file plus cross-file passes",
+        "Manage session state, resumption, and forking: named resume, fork_session for divergent approaches, fresh session with a structured summary when prior tool results are stale, telling a resumed session what changed"
+      ]
+    },
+    {
+      "name": "Tool Design & MCP Integration",
+      "weight": 18,
+      "target": 36,
+      "skills": [
+        "Design effective tool interfaces with clear descriptions and boundaries: descriptions with purpose, inputs, edge cases and when-not-to-use; split or rename overlapping tools; audit system-prompt wording that skews selection",
+        "Implement structured error responses for MCP tools: isError plus error category, retryability and a readable next step; distinguish access failures from valid empty results; local recovery before escalation",
+        "Distribute tools appropriately across agents and configure tool choice: small role-scoped tool sets, constrained tools instead of generic ones, tool_choice auto/any/forced, sequencing prerequisite tools before dependent ones",
+        "Integrate MCP servers into Claude Code and agent workflows: project .mcp.json vs local/user scope in ~/.claude.json, ${VAR} env-var expansion for secrets, tool discovery across servers, resources for catalogs",
+        "Select and apply built-in tools (Read, Write, Edit, Bash, Grep, Glob) effectively: Grep for content, Glob for paths, targeted Read, Edit with unique anchors and Read+Write fallback, incremental exploration under context limits"
+      ]
+    },
+    {
+      "name": "Claude Code Configuration & Workflows",
+      "weight": 20,
+      "target": 40,
+      "skills": [
+        "Configure CLAUDE.md files with appropriate hierarchy, scoping, and modular organization: user vs project vs subdirectory files, @imports, .claude/rules/ topic files, /memory to debug what loaded",
+        "Create and configure custom slash commands and skills: project vs personal commands and skills, SKILL.md frontmatter such as context: fork and argument-hint, skills for on-demand workflows vs CLAUDE.md for always-on rules",
+        "Apply path-specific rules for conditional convention loading: .claude/rules/ files with paths globs that load only for matching files, preferred over subdirectory CLAUDE.md for conventions scattered across directories",
+        "Determine when to use plan mode vs direct execution: plan mode for multi-file, architectural or multi-approach changes; direct execution for small well-scoped fixes; Explore subagent for verbose discovery",
+        "Apply iterative refinement techniques for progressive improvement: concrete input/output examples, test-driven iteration, the interview pattern, batching interacting issues in one message and fixing independent ones in sequence",
+        "Integrate Claude Code into CI/CD pipelines: -p for non-interactive runs, --output-format json with --json-schema, CLAUDE.md for review and test standards, independent review instances, reporting only new findings on re-review"
+      ]
+    },
+    {
+      "name": "Prompt Engineering & Structured Output",
+      "weight": 20,
+      "target": 40,
+      "skills": [
+        "Design prompts with explicit criteria to improve precision and reduce false positives: categorical report/skip criteria instead of vague confidence instructions, severity definitions with examples",
+        "Apply few-shot prompting to improve output consistency and quality: 2-4 targeted examples for ambiguous cases, varied document formats, showing why one choice beats alternatives",
+        "Enforce structured output using tool use and JSON schemas: extraction tools and strict schemas, tool_choice any vs forced tool, required vs optional and nullable fields, enums with other/unclear plus detail",
+        "Implement validation, retry, and feedback loops for extraction quality: retry with specific validation errors, knowing when retries cannot help, semantic checks, structured error metadata such as detected_pattern for prompt and schema improvement",
+        "Design efficient batch processing strategies: Message Batches API for non-blocking work at 50% cost within 24 hours, custom_id correlation, resubmitting only failures, sync API for blocking checks",
+        "Design multi-instance and multi-pass review architectures: independent reviewer instances without generator context, per-file passes plus cross-file integration passes, confidence-tagged findings"
+      ]
+    },
+    {
+      "name": "Context Management & Reliability",
+      "weight": 15,
+      "target": 30,
+      "skills": [
+        "Manage conversation context to preserve critical information across long interactions: persistent case-facts blocks, trimming verbose tool output, key facts first, structured upstream outputs",
+        "Design effective escalation and ambiguity resolution patterns: explicit escalation criteria, honoring requests for a human, escalating policy gaps, asking for identifiers instead of guessing",
+        "Implement error propagation strategies across multi-agent systems: structured error context with partial results, access failure vs empty result, no silent swallowing and no whole-workflow aborts, coverage notes",
+        "Manage context effectively in large codebase exploration: subagent isolation, scratchpad files, phase summaries, manifests for resume, /compact",
+        "Design human review workflows and confidence calibration: accuracy by document type and field, field-level calibrated confidence, routing low-confidence or conflicting extractions to reviewers, stratified sampling",
+        "Preserve information provenance and handle uncertainty in multi-source synthesis: claim-source mappings, annotating conflicts instead of picking one, dates on sources, separating established from contested findings"
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 /** A question on screen: `order[i]` is the original option index drawn at position i. */
 export type QuizQuestionPanel = {
   kind: 'question'
-  qid: number
+  qid: string
   order: number[]
   /** Chosen positions on screen (indexes into the shuffled order). */
   selected: number[]

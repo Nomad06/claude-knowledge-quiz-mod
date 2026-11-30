@@ -1,0 +1,100 @@
+{
+ "exam": "CCAR-P",
+ "name": "Claude Certified Architect – Professional",
+ "guide": "v1.1, effective 7 December 2026",
+ "items": 70,
+ "scored_items": 60,
+ "minutes": 120,
+ "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+ "domains": [
+  {
+   "name": "Solution Design and Architecture",
+   "weight": 18,
+   "target": 36,
+   "skills": [
+    "Task Delegation Between Claude and Humans: split a process into Claude-owned, human-owned and shared steps by reversibility, stakes and accountability",
+    "End-to-End Architecture Evaluation: test a design against scalability, maintainability and access-control needs and find the first component to fail",
+    "Architectural Pattern Selection: choose among workflow, agentic, augmented-LLM and Skills-based patterns and the delegation boundary each creates",
+    "Orchestrator and Subagent Decomposition: judge whether an orchestrator/subagent split meets observability and error-recovery needs",
+    "Value-Based Architectural Decisions: pick the option with the best measurable business outcome within cost or SLA limits",
+    "Deployment Surface and Agent Runtime Selection: choose platform (Claude API, Bedrock, Vertex AI, Microsoft Foundry) and runtime (Messages API loop, Agent SDK, headless Claude Code, Claude Managed Agents) under residency, compliance and ownership constraints"
+   ]
+  },
+  {
+   "name": "Claude Models, Prompting, and Context Engineering",
+   "weight": 13,
+   "target": 26,
+   "skills": [
+    "Model Tier Selection: choose the tier that meets every binding latency, cost and quality constraint",
+    "System Prompt Diagnosis and Revision: find underspecification and revise without over-constraining",
+    "Prompting Technique Selection: match zero-shot, few-shot, reasoning or structured output to an observed failure",
+    "Context Composition and Token Economics: cut context waste against a token budget and call volume",
+    "Cache Breakpoints and Reusable Packaging: order stable content first, place breakpoints, package prompts as modules or Skills",
+    "Reasoning Effort and Context Lifecycle: set reasoning effort and choose context editing, memory or compaction for long-running agents"
+   ]
+  },
+  {
+   "name": "Integration",
+   "weight": 21,
+   "target": 42,
+   "skills": [
+    "Least-Privilege Tool Configuration: remove, narrow or replace tool connections for least privilege and minimal footprint",
+    "Authentication and Authorization Posture: find credential exposure and privilege-escalation risks and mitigate each",
+    "Relieving the Binding Performance Constraint: pick the single change that fixes the binding accuracy or latency constraint at least cost",
+    "Instrumentation and Monitoring Gaps: identify the monitoring that would have caught an undetected failure",
+    "Retrieval Architecture Selection: choose pre-built RAG, agentic search or full-corpus context and configure indexing",
+    "Connection Mechanism Selection: choose MCP, direct API/CLI or agent-to-agent handoff under latency, security and statefulness constraints",
+    "Progressive Discovery vs. Monolithic Context Loading: load context incrementally or all at once based on demands and latency tolerance",
+    "Production Reliability Controls: choose rate-limit handling, retry/backoff, idempotency and fallback routing from failure evidence"
+   ]
+  },
+  {
+   "name": "Evaluation, Testing, and Optimization",
+   "weight": 17,
+   "target": 34,
+   "skills": [
+    "Evaluation Coverage Gaps: identify the missing metric dimension that would have caught a production failure",
+    "Deriving Evaluations from Business Processes: define success criteria and a test mix from business outcomes",
+    "LLM-as-Judge Design and Bias: correct judge bias (position, verbosity, self-preference, drift) when judges disagree with humans",
+    "Experimental Design for Configuration Comparison: compare configurations within budget, separating real effects from run-to-run variance",
+    "Root-Cause Isolation from Logs and Traces: distinguish prompt, retrieval, hallucination, tool/subagent and model-mismatch failures",
+    "Cost and Latency Optimization: use telemetry including cache hit rates to cut spend or latency above a quality floor",
+    "Model Version Migration: decide to pin, re-tune, re-baseline or defer given deprecation timelines and regression results"
+   ]
+  },
+  {
+   "name": "Governance, Safety, and Risk Management",
+   "weight": 16,
+   "target": 32,
+   "skills": [
+    "Guardrail Placement: place the control that closes a misuse path without breaking legitimate use",
+    "Prompt Injection Surface and Controls: keep retrieved content, tool results, MCP responses and third-party Skills from acting as instructions",
+    "Risk Assessment and Ranking: rank attack surface, failure modes, token/quota exhaustion and supply-chain risk by exposure",
+    "Human-in-the-Loop Checkpoints: gate irreversible or high-stakes actions without stalling acceptable-risk paths",
+    "Architectural Controls for Compliance Obligations: map residency, retention/ZDR, PII redaction, audit logging and tenant isolation to obligations",
+    "Bias Source Identification and Mitigation: separate data, prompt-framing and evaluation-design bias and mitigate at the source"
+   ]
+  },
+  {
+   "name": "Stakeholder Communication and Lifecycle Management",
+   "weight": 7,
+   "target": 14,
+   "skills": [
+    "Unsupportable Commitments in Requirements and SLAs: spot commitments the architecture cannot meet and the fix",
+    "Architecture Decision Records: make trade-offs and residual risk explicit without overstating certainty about model behaviour",
+    "Operational Handoff Completeness: find the missing assumption, dependency or runbook element that blocks the receiving team"
+   ]
+  },
+  {
+   "name": "Developer Productivity and Operational Enablement",
+   "weight": 8,
+   "target": 16,
+   "skills": [
+    "Packaging and Distributing Claude Code Workflows: plugins, marketplaces, managed settings and what to enforce centrally",
+    "Agent SDK and Claude Code Configuration: permission modes, hooks, subagent definitions, headless/CI operation",
+    "Accountability for AI-Generated Code: review controls that keep humans accountable for AI-written code"
+   ]
+  }
+ ],
+ "note": "Written to the updated exam guide v1.1, published 17 November 2026 and applying from 7 December 2026 (70 items, 60 scored, 120 minutes, passing scaled score 720). The earlier v1.0 guide (July 2026) had 63 items with different weights."
+}

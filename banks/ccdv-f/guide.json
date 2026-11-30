@@ -1,0 +1,57 @@
+{"exam": "CCDV-F", "name": "Claude Certified Developer – Foundations",
+ "guide": "v1.1, effective 7 December 2026 (published 17 November 2026)",
+ "items": 70, "scored_items": 60, "unscored_items": 10, "minutes": 120,
+ "passing_score": "720 (scaled 100-1000)",
+ "format": "Scenario-based multiple-choice and multiple-response; each item states how many responses to select",
+ "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946771/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf",
+ "previous_guide": "v1.0, July 2026 (53 items)",
+ "domains": [
+  {"name": "Agents and Workflows", "weight": 17, "target": 34,
+   "skill_targets": {"Architecture and Runtime Selection": 12, "Agent SDK Construction and Hooks": 13, "Agent Pattern Diagnosis": 9},
+   "skills": [
+    "Architecture and Runtime Selection: choose workflow vs agentic architecture from business requirements, error tolerance and audit constraints; orchestrator and subagent decomposition; self-hosted harness vs managed sandboxed runtime",
+    "Agent SDK Construction and Hooks: define agents with the Claude Agent SDK, build custom loops and harnesses, configure hooks so required actions run deterministically",
+    "Agent Pattern Diagnosis: use traces or descriptions to find missing or misapplied patterns such as tool-use loop termination, subagent isolation, memory and context-window management"]},
+  {"name": "Applications and Integration", "weight": 20, "target": 40,
+   "skill_targets": {"Messages API Mechanics": 8, "Application Boundary and Surface Behavior": 11, "Configuration and SDLC Integration": 10, "Integration Resilience": 11},
+   "skills": [
+    "Messages API Mechanics: message structure, tool use, streaming, vision, thinking, prompt caching, structured output, stop reasons, realtime vs batch",
+    "Application Boundary and Surface Behavior: how Claude interprets instructions across surfaces, what content crosses the application boundary, whether schema and session decisions meet requirements",
+    "Configuration and SDLC Integration: CLAUDE.md, settings.json, model version pinning, prompt versioning, plugin dependencies, CI integration, and how a change affects each environment",
+    "Integration Resilience: streaming events and terminal-event semantics, retry and fallback logic across rate-limit, overloaded, invalid-request and timeout errors, multi-format ingestion via the Files API"]},
+  {"name": "Claude Code", "weight": 8, "target": 16,
+   "skill_targets": {"Claude Code Operation": 8, "Claude Code Customization and Extension": 8},
+   "skills": [
+    "Claude Code Operation: CLI, desktop, IDE, web and mobile surfaces; sessions; CLAUDE.md hierarchy and precedence; settings.json; permission modes; headless and streaming modes; built-in commands",
+    "Claude Code Customization and Extension: choose among Skills, plugins, Rules files, hooks, subagents and slash commands for a team workflow; author and package extensions for distribution"]},
+  {"name": "Eval, Testing, and Debugging", "weight": 10, "target": 20,
+   "skill_targets": {"Evaluation Design": 10, "Failure-Mode Diagnosis": 10},
+   "skills": [
+    "Evaluation Design: evals that measure a stated quality goal; LLM-as-judge harnesses calibrated against human labels; golden sets, regression tests, behavioral checks and defensible metrics",
+    "Failure-Mode Diagnosis: identify hallucination, refusal, under-acting, context loss, format drift and inconsistent output from traces; locate integration-layer vs model-output causes; fix the cause, not the symptom"]},
+  {"name": "Model Selection and Optimization", "weight": 12, "target": 24,
+   "skill_targets": {"Generation Mechanics and Model Options": 10, "Model Tier Selection and Release Planning": 7, "Cost Diagnosis and Optimization": 7},
+   "skills": [
+    "Generation Mechanics and Model Options: tokens, context windows, sampling and non-determinism, adaptive thinking and effort levels",
+    "Model Tier Selection and Release Planning: weigh quality, latency and cost against requirements; use regression evals to plan for behavior changes across model releases",
+    "Cost Diagnosis and Optimization: find the dominant cost driver; prompt caching with single, layered and rolling breakpoints and checkpoint placement; batch processing and token budgets with quantified impact"]},
+  {"name": "Prompt and Context Engineering", "weight": 15, "target": 30,
+   "skill_targets": {"Context Management for Long-Running Sessions": 8, "Prompt Revision": 7, "Structured Output and Defensive Parsing": 8, "Grounding and Source Citation": 7},
+   "skills": [
+    "Context Management for Long-Running Sessions: compaction, tool-output pruning, subagent isolation, deciding when to start fresh",
+    "Prompt Revision: instruction clarity, system vs user placement, zero/single/multi-shot examples, output constraints, input sanitization; close and keep closed gaps exposed by regression evals",
+    "Structured Output and Defensive Parsing: strict schema validation, response validation, defensive parsing of free-text fallbacks",
+    "Grounding and Source Citation: ground answers in supplied documents, cite sources, return 'not found' when absent; choose full-document context vs passage retrieval by corpus size, cost and freshness"]},
+  {"name": "Security and Safety", "weight": 8, "target": 16,
+   "skill_targets": {"Prompt Injection and Jailbreak Defense": 5, "Deterministic Guardrails and Least Privilege": 6, "API Key and Credential Handling": 5},
+   "skills": [
+    "Prompt Injection and Jailbreak Defense: assess exposure when an agent processes untrusted content; layered mitigations against leakage and unintended actions without breaking function",
+    "Deterministic Guardrails and Least Privilege: layered guardrails, least privilege, hooks for deterministic enforcement so destructive actions stay blocked under adversarial instructions",
+    "API Key and Credential Handling: server-side proxying vs client-side embedding, workspace-scoped vs admin keys, environment separation, rotation and access monitoring"]},
+  {"name": "Tools and MCP", "weight": 10, "target": 20,
+   "skill_targets": {"Tool Design and Response Shaping": 7, "MCP Server Development and Integration": 7, "Capability Mechanism Selection": 6},
+   "skills": [
+    "Tool Design and Response Shaping: schemas and descriptions that drive correct invocation, minimal actionable responses, error handling, execution side and approval patterns, assembling the tool set",
+    "MCP Server Development and Integration: build and deploy MCP servers with resources, tools and prompts; choose stdio or HTTP transport; handle authentication",
+    "Capability Mechanism Selection: choose among built-in tools, custom tools, Skills and MCP by where the capability lives, who maintains it and how Claude discovers and invokes it"]}
+ ]}
