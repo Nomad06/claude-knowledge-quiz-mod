@@ -1,0 +1,44 @@
+{
+  "exam": "CCDV-F",
+  "name": "Developer – Foundations (July 2026 guide)",
+  "guide": "v1.0, July 2026",
+  "items": 53,
+  "minutes": 120,
+  "passing_score": "720 (scaled 100-1000)",
+  "source": "https://aiskillcerts.com/blog/claude-developer-certification-ccdv-f-exam-guide",
+  "note": "Domain weights are unofficial: taken from a third-party prep site, not checked against Anthropic's own v1.0 guide.",
+  "domains": [
+    {
+      "name": "Agents and Workflows",
+      "weight": 14.7
+    },
+    {
+      "name": "Applications and Integration",
+      "weight": 33.1
+    },
+    {
+      "name": "Claude Code",
+      "weight": 3.1
+    },
+    {
+      "name": "Eval, Testing, and Debugging",
+      "weight": 2.6
+    },
+    {
+      "name": "Model Selection and Optimization",
+      "weight": 16.8
+    },
+    {
+      "name": "Prompt and Context Engineering",
+      "weight": 11.0
+    },
+    {
+      "name": "Security and Safety",
+      "weight": 8.1
+    },
+    {
+      "name": "Tools and MCPs",
+      "weight": 10.6
+    }
+  ]
+}

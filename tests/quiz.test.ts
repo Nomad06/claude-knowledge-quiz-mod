@@ -39,7 +39,7 @@ describe('option shuffle', () => {
   })
 
   test('the correct answer lands on every letter over many shuffles', () => {
-    const q = questionById(1)
+    const q = questionById('ccdv-f-2026-07:001')
     expect(q).toBeDefined()
     if (!q) return
     const rng = seededRng(42)
@@ -84,9 +84,9 @@ describe('domains', () => {
 describe('deck', () => {
   test('never repeats a question before every one has been shown', () => {
     const rng = seededRng(11)
-    let deck: number[] = []
+    let deck: string[] = []
     for (let cycle = 0; cycle < 3; cycle++) {
-      const seen = new Set<number>()
+      const seen = new Set<string>()
       for (let i = 0; i < ALL_IDS.length; i++) {
         const drawn = drawFromDeck(deck, ALL_IDS, rng)
         expect(drawn).toBeDefined()
@@ -104,8 +104,8 @@ describe('deck', () => {
     const rng = seededRng(5)
     const set3 = eligibleIds(3)
     expect(set3.length).toBe(30)
-    let deck: number[] = []
-    const seen = new Set<number>()
+    let deck: string[] = []
+    const seen = new Set<string>()
     for (let i = 0; i < set3.length; i++) {
       const drawn = drawFromDeck(deck, set3, rng)
       if (!drawn) throw new Error('no draw')
@@ -123,8 +123,8 @@ describe('deck', () => {
   })
 
   test('drops unknown ids from a stored deck', () => {
-    const drawn = drawFromDeck([9999, 5], ALL_IDS, seededRng(1))
-    expect(drawn?.id).toBe(5)
+    const drawn = drawFromDeck(['ccdv-f-2026-07:999', 'ccdv-f-2026-07:005'], ALL_IDS, seededRng(1))
+    expect(drawn?.id).toBe('ccdv-f-2026-07:005')
     expect(drawn?.deck).toEqual([])
   })
 })

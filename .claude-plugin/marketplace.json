@@ -9,7 +9,7 @@
     {
       "name": "task-quiz",
       "source": "./",
-      "description": "A random Claude practice question above the prompt each time you start a task."
+      "description": "Claude certification practice questions above the prompt as you work, plus timed mock exams."
     }
   ]
 }

@@ -2,6 +2,7 @@
 
 import { QUESTIONS } from './questions'
 import type { Question } from './questions'
+import { DEFAULT_EXAM_ID, EXAMS, examById, questionsFor } from './registry'
 
 /** A source of numbers in [0, 1), like Math.random. */
 export type Rng = () => number
@@ -10,11 +11,13 @@ export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as const
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'] as const
 
-export const ALL_IDS: readonly number[] = QUESTIONS.map(q => q.id)
+/** Every July-guide id: the default exam's deck pool. */
+export const ALL_IDS: readonly string[] = QUESTIONS.map(q => q.id)
 
-const BY_ID = new Map<number, Question>(QUESTIONS.map(q => [q.id, q]))
+/** Every exam's questions: ids are unique across exams. */
+const BY_ID = new Map<string, Question>(EXAMS.flatMap(e => questionsFor(e.id)).map(q => [q.id, q]))
 
-export function questionById(id: number): Question | undefined {
+export function questionById(id: string): Question | undefined {
   return BY_ID.get(id)
 }
 
@@ -76,12 +79,33 @@ export function toggle(selected: readonly number[], pos: number, pick: number): 
   return [...selected, pos]
 }
 
+// ── Exams ────────────────────────────────────────────────────────────────
+
+/** The exam a question belongs to: the part of its id before the colon. */
+export function examIdOf(questionId: string): string {
+  return questionId.slice(0, questionId.indexOf(':'))
+}
+
+export function idsFor(examId: string): string[] {
+  return questionsFor(examId).map(q => q.id)
+}
+
+/** A typed or saved exam id, or undefined when no exam has it. */
+export function parseExamArg(arg: string): string | undefined {
+  return examById(arg.trim().toLowerCase())?.id
+}
+
+/** Whether an exam's questions are split into practice sets. */
+export function hasSets(examId: string): boolean {
+  return questionsFor(examId).some(q => q.set !== undefined)
+}
+
 // ── Set filter ───────────────────────────────────────────────────────────
 
 /** `0` means every set; 1-6 one practice set. */
 export type SetFilter = number
 
-export function setNumber(setName: string): number {
+export function setNumber(setName = ''): number {
   const roman = setName.trim().split(/\s+/).pop() ?? ''
   return ROMAN.indexOf(roman as (typeof ROMAN)[number]) + 1
 }
@@ -97,41 +121,53 @@ export function setLabel(filter: SetFilter): string {
   return filter === 0 ? 'all sets' : `Practice Set ${ROMAN[filter - 1] ?? filter}`
 }
 
-export function eligibleIds(filter: SetFilter): number[] {
-  return QUESTIONS.filter(q => filter === 0 || setNumber(q.set) === filter).map(q => q.id)
+/** The ids practice can draw for an exam; the set filter means nothing to an exam without sets. */
+export function eligibleIds(filter: SetFilter, examId = DEFAULT_EXAM_ID): string[] {
+  const all = filter === 0 || !hasSets(examId)
+  return questionsFor(examId)
+    .filter(q => all || setNumber(q.set) === filter)
+    .map(q => q.id)
 }
 
 // ── Deck ─────────────────────────────────────────────────────────────────
 
 /**
- * Draws the next question id. The deck is a shuffled list of every id not yet
- * shown this cycle; an empty deck is refilled with a fresh shuffle of every
- * id, so no question repeats until all have been shown. With a set filter the
- * first eligible id is taken; once the cycle holds none, that set's ids are
- * shuffled back in.
+ * Draws the next question id. The deck is a shuffled list of every id in
+ * `pool` (one exam's questions) not yet shown this cycle; an empty deck is
+ * refilled with a fresh shuffle of the pool, so no question repeats until all
+ * have been shown. With a set filter the first eligible id is taken; once the
+ * cycle holds none, that set's ids are shuffled back in.
  */
 export function drawFromDeck(
-  deck: readonly number[],
-  eligible: readonly number[],
+  deck: readonly string[],
+  eligible: readonly string[],
   rng: Rng,
-): { id: number; deck: number[] } | undefined {
+  pool: readonly string[] = ALL_IDS,
+): { id: string; deck: string[] } | undefined {
   if (eligible.length === 0) return undefined
-  const known = new Set(ALL_IDS)
+  const known = new Set(pool)
   let next = deck.filter(id => known.has(id))
-  if (next.length === 0) next = shuffle(ALL_IDS, rng)
+  if (next.length === 0) next = shuffle(pool, rng)
   const wanted = new Set(eligible)
   let at = next.findIndex(id => wanted.has(id))
   if (at === -1) {
     next = [...next, ...shuffle(eligible, rng)]
     at = next.findIndex(id => wanted.has(id))
   }
-  const id = next[at] as number
+  const id = next[at] as string
   next.splice(at, 1)
   return { id, deck: next }
 }
 
-export function readDeck(value: unknown): number[] {
-  return Array.isArray(value) ? value.filter((v): v is number => typeof v === 'number') : []
+/** The July-guide id for a question saved by its old number. */
+function idFromNumber(n: number): string {
+  return `${DEFAULT_EXAM_ID}:${String(n).padStart(3, '0')}`
+}
+
+/** A saved deck; one saved by number (version 0.2.0 and earlier) becomes July-guide ids. */
+export function readDeck(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap(v => (typeof v === 'string' ? [v] : typeof v === 'number' ? [idFromNumber(v)] : []))
 }
 
 // ── Stats ────────────────────────────────────────────────────────────────
@@ -189,14 +225,15 @@ function count(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0
 }
 
-export function readStats(value: unknown): Stats {
+/** Saved stats for an exam. Only the July save can carry old domain labels. */
+export function readStats(value: unknown, examId = DEFAULT_EXAM_ID): Stats {
   if (typeof value !== 'object' || value === null) return { ...EMPTY_STATS, domains: {} }
   const v = value as Record<string, unknown>
   const domains: Stats['domains'] = {}
   if (typeof v.domains === 'object' && v.domains !== null) {
     for (const [name, row] of Object.entries(v.domains as Record<string, unknown>)) {
       const r = (row ?? {}) as Record<string, unknown>
-      const domain = OLD_DOMAINS.get(name) ?? name
+      const domain = (examId === DEFAULT_EXAM_ID ? OLD_DOMAINS.get(name) : undefined) ?? name
       const sum = domains[domain] ?? { correct: 0, answered: 0 }
       domains[domain] = { correct: sum.correct + count(r.correct), answered: sum.answered + count(r.answered) }
     }
@@ -235,9 +272,10 @@ export function percent(correct: number, answered: number): string {
   return answered === 0 ? '–' : `${Math.round((correct / answered) * 100)}%`
 }
 
-export function summaryLine(stats: Stats, isPaused: boolean, filter: SetFilter): string {
+export function summaryLine(stats: Stats, isPaused: boolean, filter: SetFilter, examId = DEFAULT_EXAM_ID): string {
   const parts = [`Quiz ${stats.correct}/${stats.answered}`, `streak ${stats.streak}`]
-  if (filter !== 0) parts.push(`set ${ROMAN[filter - 1] ?? filter}`)
+  if (examId !== DEFAULT_EXAM_ID) parts.push(examId.toUpperCase())
+  if (filter !== 0 && hasSets(examId)) parts.push(`set ${ROMAN[filter - 1] ?? filter}`)
   if (isPaused) parts.push('paused')
   return parts.join(' · ')
 }
