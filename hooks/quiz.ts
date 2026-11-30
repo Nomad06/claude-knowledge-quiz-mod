@@ -145,6 +145,46 @@ export type Stats = {
 
 export const EMPTY_STATS: Stats = { answered: 0, correct: 0, streak: 0, domains: {} }
 
+/** Labels used before they were merged into the exam domains, so saved stats carry over. */
+const OLD_DOMAINS: ReadonlyMap<string, string> = new Map(Object.entries({
+  'Agents & Workflows': 'Agents and Workflows',
+  'Agent Architecture': 'Agents and Workflows',
+  'Agent Construction with Claude': 'Agents and Workflows',
+  'Agent Patterns and Frameworks': 'Agents and Workflows',
+  'Applications & Integration': 'Applications and Integration',
+  'API Mechanics': 'Applications and Integration',
+  'Claude API Mechanics': 'Applications and Integration',
+  'Claude Application Design': 'Applications and Integration',
+  'Configuration Management': 'Applications and Integration',
+  'Software Engineering': 'Applications and Integration',
+  'Software Engineering Foundations': 'Applications and Integration',
+  'Systems Life Cycle': 'Applications and Integration',
+  'Understanding Requirements': 'Applications and Integration',
+  'Eval & Debugging': 'Eval, Testing, and Debugging',
+  'Debugging and Error Handling': 'Eval, Testing, and Debugging',
+  'Model Selection': 'Model Selection and Optimization',
+  'Model Selection and Tradeoffs': 'Model Selection and Optimization',
+  'LLM Fundamentals': 'Model Selection and Optimization',
+  'Technical Fundamentals': 'Model Selection and Optimization',
+  'Cost & Tokens': 'Model Selection and Optimization',
+  'Cost and Token Management': 'Model Selection and Optimization',
+  'Prompt Engineering': 'Prompt and Context Engineering',
+  'Context Engineering': 'Prompt and Context Engineering',
+  'Output Handling': 'Prompt and Context Engineering',
+  'Security & Safety': 'Security and Safety',
+  'AI Application Security': 'Security and Safety',
+  'Guardrails and Safe Deployment': 'Security and Safety',
+  'Claude Hooks': 'Security and Safety',
+  'Identity, Secrets, and Key Management': 'Security and Safety',
+  'Tools & MCPs': 'Tools and MCPs',
+  'Tool Implementation': 'Tools and MCPs',
+  'MCP Server Development': 'Tools and MCPs',
+  'Agentic Customization': 'Tools and MCPs',
+}))
+
+/** A domain is ranked as weak only after this many answers. */
+export const MIN_ANSWERS = 5
+
 function count(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0
 }
@@ -156,7 +196,9 @@ export function readStats(value: unknown): Stats {
   if (typeof v.domains === 'object' && v.domains !== null) {
     for (const [name, row] of Object.entries(v.domains as Record<string, unknown>)) {
       const r = (row ?? {}) as Record<string, unknown>
-      domains[name] = { correct: count(r.correct), answered: count(r.answered) }
+      const domain = OLD_DOMAINS.get(name) ?? name
+      const sum = domains[domain] ?? { correct: 0, answered: 0 }
+      domains[domain] = { correct: sum.correct + count(r.correct), answered: sum.answered + count(r.answered) }
     }
   }
   return { answered: count(v.answered), correct: count(v.correct), streak: count(v.streak), domains }
@@ -175,10 +217,10 @@ export function recordAnswer(stats: Stats, domain: string, isCorrect: boolean): 
   }
 }
 
-/** The weakest domains by accuracy, lowest first; more answers break ties. */
+/** The weakest domains with enough answers, lowest accuracy first; more answers break ties. */
 export function weakestDomains(stats: Stats, n = 3): { domain: string; correct: number; answered: number }[] {
   return Object.entries(stats.domains)
-    .filter(([, r]) => r.answered > 0)
+    .filter(([, r]) => r.answered >= MIN_ANSWERS)
     .map(([domain, r]) => ({ domain, ...r }))
     .sort(
       (a, b) =>

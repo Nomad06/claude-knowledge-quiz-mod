@@ -1,6 +1,6 @@
 {
   "name": "task-quiz",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shows you a random Claude practice question above the prompt each time you start a task, just for you: the model never sees it.",
   "author": {
     "name": "Nomad06",

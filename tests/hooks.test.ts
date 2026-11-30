@@ -237,14 +237,18 @@ test('an unanswered question is replaced when the next task starts', async ($, o
 test('/quiz-stats shows overall accuracy and the 3 weakest domains', async ($, on) => {
   const w = world(on, {
     stats: {
-      answered: 8,
-      correct: 4,
+      answered: 21,
+      correct: 10,
       streak: 0,
       domains: {
-        'API Mechanics': { correct: 0, answered: 2 },
-        'Tools & MCPs': { correct: 1, answered: 2 },
-        'Prompt Engineering': { correct: 1, answered: 2 },
-        'Model Selection': { correct: 2, answered: 2 },
+        // Old labels: the first two merge into one exam domain.
+        'API Mechanics': { correct: 0, answered: 3 },
+        'Configuration Management': { correct: 0, answered: 2 },
+        'Tools & MCPs': { correct: 3, answered: 5 },
+        'Prompt Engineering': { correct: 2, answered: 5 },
+        'Model Selection': { correct: 5, answered: 5 },
+        // Too few answers to rank, even at 0%.
+        'Claude Code': { correct: 0, answered: 1 },
       },
     },
   })
@@ -252,10 +256,27 @@ test('/quiz-stats shows overall accuracy and the 3 weakest domains', async ($, o
   expect(answer.text).toBeUndefined() // nothing for the model to read
   const view = w.panel()
   if (view?.kind !== 'stats') throw new Error('no stats view')
-  expect(view.weakest.map(d => d.domain)).toEqual(['API Mechanics', 'Prompt Engineering', 'Tools & MCPs'])
+  expect(view.weakest.map(d => d.domain)).toEqual([
+    'Applications and Integration',
+    'Prompt and Context Engineering',
+    'Tools and MCPs',
+  ])
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
-  expect((await ui.find({ key: 'overall' }))?.text).toContain('50%')
-  expect((await ui.find({ key: 'weak-0' }))?.text).toContain('API Mechanics: 0%')
+  expect((await ui.find({ key: 'overall' }))?.text).toContain('48%')
+  expect((await ui.find({ key: 'weak-0' }))?.text).toContain('Applications and Integration: 0% (0/5)')
+  await ui.unmount()
+})
+
+test('/quiz-stats explains why no domain is ranked yet', async ($, on) => {
+  const w = world(on, {
+    stats: { answered: 4, correct: 0, streak: 0, domains: { 'Claude Code': { correct: 0, answered: 4 } } },
+  })
+  await $.command.run(command('quiz-stats'))
+  const view = w.panel()
+  if (view?.kind !== 'stats') throw new Error('no stats view')
+  expect(view.weakest).toEqual([])
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  expect((await ui.find({ key: 'too-few' }))?.text).toContain('5 answers')
   await ui.unmount()
 })
 
