@@ -1,6 +1,6 @@
 {
   "name": "task-quiz",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Practice questions for Claude certification exams above the prompt each time you start a task, plus timed mock exams. Just for you: the model never sees them.",
   "author": {
     "name": "Nomad06",

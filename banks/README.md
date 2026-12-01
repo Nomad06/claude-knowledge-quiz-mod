@@ -32,3 +32,4 @@ All exams run 120 minutes, and the pass mark is a scaled 720 out of 1,000.
 ## Mod-specific notes
 - `ccdv-f-2026-07/` is not part of the five banks above: it is the mod's original 176 questions, kept as the July 2026 guide profile. Its domain weights are unofficial (see the note in its `guide.json`).
 - A study-notes block unrelated to the bank itself was left out of `ccdv-f/guide.json`.
+- On 2026-12-01 the 25 questions marked unverified were checked against sources: 23 had the flag removed (7 with text fixes); `ccdv-p:172` and `ccar-f:049` keep it. The table above counts the original review; the entries dated 2026-12-01 in each `review-log.jsonl` give the details.
