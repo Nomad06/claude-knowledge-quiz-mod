@@ -12,7 +12,7 @@ SOURCE = ROOT / "banks"
 OUT = ROOT / "hooks" / "banks"
 
 # The order exams are listed in.
-EXAMS = ["ccdv-f-2026-07", "ccdv-f", "ccdv-p", "ccar-f", "ccar-p", "ccao-f"]
+EXAMS = ["ccdv-f-2026-07", "ccdv-f", "ccdv-p", "ccdv-p-hard", "ccar-f", "ccar-p", "ccao-f"]
 
 # Every exam passes at a scaled 720 of 1,000 (banks/README.md). Not every guide.json says so.
 PASS_SCORE, MAX_SCORE = 720, 1000
