@@ -1,0 +1,96 @@
+{
+ "exam": "CCDV-P",
+ "name": "Claude Certified Developer – Professional (hard set)",
+ "guide": "v1.0, effective November 2026",
+ "items": 70,
+ "scored_items": 60,
+ "minutes": 120,
+ "passing_score": "720 (scaled 100-1000)",
+ "format": "Scenario-based multiple-choice and multiple-response; each item states how many responses to select",
+ "assumed_knowledge": "Claude Certified Developer – Foundations scope is assumed knowledge",
+ "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794947325/Claude_Certified_Developer-Professional_Exam_Guide.pdf",
+ "domains": [
+  {
+   "name": "Advanced Agent Architecture and Orchestration",
+   "weight": 17,
+   "target": 12,
+   "skills": [
+    "Multi-Agent Orchestration: orchestration patterns, supervisor/worker and parallel dispatch, context isolation and delegation boundaries, inter-agent failures, human-in-the-loop and approval flows",
+    "Durable Execution and State Management: session persistence, checkpointing, and resuming after interruption, restart or model version change",
+    "Architecture Selection at Scale: using cost, reliability and quality data to choose workflow vs agentic patterns, harness/framework choice, team pattern standards",
+    "Context and Memory Architecture: context policies near limits or cost ceilings, compaction and context editing, persistent memory, cache-safe instruction changes, keeping large tool catalogs out of context"
+   ]
+  },
+  {
+   "name": "Production Integration, Reliability, and Knowledge Grounding",
+   "weight": 20,
+   "target": 14,
+   "skills": [
+    "Reliability Engineering for Claude Services: retries and backoff, circuit breakers, graceful degradation, cross-model/region/platform fallbacks with feature parity, distinguishing rate limits, refusals and context-window stops",
+    "Scale and Throughput Management: rate-limit strategy, queueing and backpressure, batch pipeline design and economics, multi-tenant quotas, capacity planning and the binding constraint",
+    "Production MCP and Change Management: operating remote MCP servers with auth, tool/schema versioning, migration testing across model versions, gateway/routing parity, prompt versioning and progressive rollout",
+    "Retrieval and Knowledge Grounding at Scale: agentic search vs RAG, chunking and embeddings, hybrid search, reranking, citation and uncertainty signals, stage-by-stage retrieval diagnosis"
+   ]
+  },
+  {
+   "name": "Observability and Production Monitoring",
+   "weight": 12,
+   "target": 8,
+   "skills": [
+    "Telemetry and Instrumentation: distributed traces for agent loops and tool calls, token/cost metrics, cache diagnostics, grounding traceability, structured log events, privacy-constrained content capture (e.g. ZDR)",
+    "Production Monitoring and Alerting: SLIs/SLOs for LLM services, alerting and dashboards with token and cost telemetry, detecting quality drift, regressions, anomalous usage and post-update drift",
+    "Trace Analysis at Scale: sampling and aggregation of high-volume traces, failure-cohort analysis for systemic issues"
+   ]
+  },
+  {
+   "name": "Advanced Debugging and Incident Response",
+   "weight": 10,
+   "target": 7,
+   "skills": [
+    "Complex Failure Diagnosis: isolating failures among model, harness, tools and data; multi-turn, multi-agent and nondeterministic failures; refusals as a failure class; retrieval-grounding failures",
+    "Incident Response and Learning Loops: triage, mitigation, rollback and communication; converting incidents into regression evals, monitoring coverage and postmortems"
+   ]
+  },
+  {
+   "name": "Evaluation Engineering and Quality Assurance",
+   "weight": 12,
+   "target": 8,
+   "skills": [
+    "Evaluation System Design: golden sets, regression suites, behavioral checks, CI/CD gates, retrieval precision and groundedness metrics, release criteria, suite validity against contamination, saturation and coverage gaps",
+    "LLM-as-Judge Engineering: calibrating judges against human labels, rubric design, bias and position effects, inter-rater reliability, judge drift across model versions",
+    "Online Quality Measurement: live-traffic sampling, A/B testing, feedback loops, task-matched metrics for extraction, generation, agentic and retrieval-grounded work"
+   ]
+  },
+  {
+   "name": "Cost and Latency Optimization at Scale",
+   "weight": 8,
+   "target": 6,
+   "skills": [
+    "Cost Architecture at Scale: cost modeling and forecasting, model routing and cascades, caching strategy and diagnostics, batch vs realtime economics, per-tenant budgets",
+    "Latency Engineering: time-to-first-token vs total latency, streaming, parallel tool execution, cache checkpointing, effort-level tuning"
+   ]
+  },
+  {
+   "name": "Runtime Guardrails and Production Security",
+   "weight": 11,
+   "target": 8,
+   "skills": [
+    "Runtime Guardrail Systems: input/output filtering and PII redaction, hook-based policy enforcement, approval gates and destructive-action prevention, sandboxing, refusal handling, deterministic enforcement for irreversible actions, false-positive/negative tuning",
+    "Threat Defense and Adversarial Testing for Agentic Systems: prompt injection, tool and memory poisoning, exfiltration paths, the private-data/untrusted-input/external-communication combination, red-teaming, secure MCP configuration, OWASP Top 10 for LLM Applications and NIST AI RMF",
+    "Identity, Secrets, and Audit at Scale: agent identity and workload identity federation, secrets management, least-privilege tool permissioning, audit logging"
+   ]
+  },
+  {
+   "name": "Agent Fleet Operations for Software Delivery",
+   "weight": 10,
+   "target": 7,
+   "skills": [
+    "Parallel Agent Orchestration for Engineering Work: parallel fan-out on isolated worktrees, task decomposition, merge and conflict strategy, fleet-level failure diagnosis",
+    "Verification and AI Code Review Operations: verification when generation outpaces review, shadow-mode AI review, calibration against human review before gating merges, oversight design",
+    "Unattended and Event-Driven Agent Operations: goal- and schedule-driven unattended agents, event-driven responders such as CI/CD incident first response, checkpointing, notification and escalation",
+    "Organization-Wide Coding Agent Configuration: managed settings and policies, MCP allowlists, telemetry, gateway routing, governance for sharing prompts, Skills and MCP servers"
+   ]
+  }
+ ],
+ "note": "A harder practice set for the same exam and guide as ccdv-p: long scenarios where two options sound right and one stated fact rules the runner-up out. 70 questions, one full mock; every mock of this profile uses all of them. Written by Claude from the facts the ccdv-p bank already cites; not independently reviewed."
+}

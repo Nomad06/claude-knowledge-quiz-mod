@@ -14,10 +14,11 @@ const EXPECTED: Record<string, { questions: number; items: number }> = {
   'ccao-f': { questions: 200, items: 70 },
   'ccdv-f': { questions: 200, items: 70 },
   'ccdv-p': { questions: 200, items: 70 },
+  'ccdv-p-hard': { questions: 70, items: 70 },
 }
 
 describe('exam registry', () => {
-  test('lists the six exams once each', () => {
+  test('lists the seven exams once each', () => {
     expect(EXAMS.map(e => e.id).sort()).toEqual(Object.keys(EXPECTED).sort())
   })
 
@@ -68,7 +69,7 @@ describe('exam registry', () => {
         expect(questionById(q.id)).toBe(q)
       }
     }
-    expect(seen.size).toBe(1176)
+    expect(seen.size).toBe(1246)
   })
 
   test('the bank fields beyond the July set are kept', () => {

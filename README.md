@@ -2,7 +2,7 @@
 
 A Claude Code mod that shows you a random practice question in a band above the prompt every time you start a task. The quiz is for you alone: your prompt reaches the model unchanged, nothing about the quiz enters the model's context, and the question is drawn only after your task has started, so it never delays or blocks it.
 
-It covers six exam profiles, with a timed mock exam for each. All 1,176 questions are bundled; the mod fetches nothing at run time.
+It covers seven exam profiles, with a timed mock exam for each. All 1,246 questions are bundled; the mod fetches nothing at run time.
 
 ## Exams
 
@@ -11,6 +11,7 @@ It covers six exam profiles, with a timed mock exam for each. All 1,176 question
 | `ccdv-f-2026-07` (default) | Developer – Foundations | July 2026 | 53 items | 176 |
 | `ccdv-f` | Developer – Foundations | v1.1, from 7 December 2026 | 70 items | 200 |
 | `ccdv-p` | Developer – Professional | v1.0, November 2026 | 70 items | 200 |
+| `ccdv-p-hard` | Developer – Professional, hard set | v1.0, November 2026 | 70 items | 70 |
 | `ccar-f` | Architect – Foundations | v1.0, July 2026 | 60 items | 200 |
 | `ccar-p` | Architect – Professional | v1.1, from 7 December 2026 | 70 items | 200 |
 | `ccao-f` | Associate – Foundations | v1.1, from 7 December 2026 | 70 items | 200 |
@@ -18,6 +19,7 @@ It covers six exam profiles, with a timed mock exam for each. All 1,176 question
 These are **not real exam questions** and are not endorsed by Anthropic. Check your exam's guide before relying on them:
 
 - The five 200-question banks were written and reviewed by AI agents from the public exam guides and Anthropic's documentation (see [banks/README.md](banks/README.md)). 25 were first marked `unverified`; after a check against sources on 1 December 2026, two still are (`ccdv-p:172`, `ccar-f:049`). The quiz does not label them. The review logs record what supports each of the others, including a few that rest on third-party pages or on inference.
+- `ccdv-p-hard` is a harder set for the Developer – Professional exam: long scenarios where two options sound right and one stated fact rules the runner-up out, often with numbers to read (rate-limit headers, usage fields, cost per task). Claude wrote it from facts the `ccdv-p` bank already cites. Two separate reviewer agents then answered every question without seeing the key (69 of 70 matched, and the one miss turned out to be the reviewer's error) and checked the facts against the docs; the 23 fixes are in its `review-log.jsonl`. It holds exactly one mock's worth, so after `/quiz-exam ccdv-p-hard`, every `/quiz-mock` uses all 70 questions, in a new order.
 - The **domain weights of the July profile are unofficial**, taken from a third-party prep site. They only affect how a July mock is split.
 
 ## Install
