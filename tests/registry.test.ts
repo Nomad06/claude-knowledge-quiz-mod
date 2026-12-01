@@ -76,7 +76,11 @@ describe('exam registry', () => {
     expect(q?.skill).toBeDefined()
     expect(q?.scenario).toBe('Customer Support Resolution Agent')
     expect(q?.sources?.length).toBeGreaterThan(0)
-    expect(questionsFor('ccdv-f').filter(one => one.unverified)).toHaveLength(5)
+    // Only the questions the sources don't settle are still marked.
+    expect(EXAMS.flatMap(e => questionsFor(e.id)).filter(one => one.unverified).map(one => one.id)).toEqual([
+      'ccdv-p:172',
+      'ccar-f:049',
+    ])
   })
 
   test('practice still draws from the July-guide profile only', () => {

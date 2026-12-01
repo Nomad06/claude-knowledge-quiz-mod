@@ -17,7 +17,7 @@ It covers six exam profiles, with a timed mock exam for each. All 1,176 question
 
 These are **not real exam questions** and are not endorsed by Anthropic. Check your exam's guide before relying on them:
 
-- The five 200-question banks were written and reviewed by AI agents from the public exam guides and Anthropic's documentation (see [banks/README.md](banks/README.md)). 25 of those questions are marked `unverified` in the bank data; the quiz does not label them.
+- The five 200-question banks were written and reviewed by AI agents from the public exam guides and Anthropic's documentation (see [banks/README.md](banks/README.md)). 25 were first marked `unverified`; after a check against sources on 1 December 2026, two still are (`ccdv-p:172`, `ccar-f:049`). The quiz does not label them. The review logs record what supports each of the others, including a few that rest on third-party pages or on inference.
 - The **domain weights of the July profile are unofficial**, taken from a third-party prep site. They only affect how a July mock is split.
 
 ## Install
