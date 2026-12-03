@@ -68,6 +68,18 @@ if one:
 if two:
     hit = sum(set(sorted(range(4), key=lambda k: -len(q["options"][k]))[:2]) == set(q["correct"]) for q in two)
     print(f"Two-answer: two longest options are exactly the answer in {hit / len(two):.0%} (chance 17%)")
+    short = sum(min(range(4), key=lambda k: len(q["options"][k])) in q["correct"] for q in two)
+    print(f"Two-answer: shortest option is one of the answers in {short / len(two):.0%} (chance 50%)")
+
+# An option that explains itself ("..., so that ...", "..., since ...") should be right about as often as one that does not.
+REASON = re.compile(r"(,| ) ?so( that)? |\bsince\b|\bbecause\b|, which |\bin order to\b", re.I)
+with_reason = [k in q["correct"] for q in ok for k, x in enumerate(q["options"]) if REASON.search(x)]
+without = [k in q["correct"] for q in ok for k, x in enumerate(q["options"]) if not REASON.search(x)]
+if with_reason and without:
+    print(f"Reason clause: correct in {sum(with_reason) / len(with_reason):.0%} of options that have one "
+          f"and {sum(without) / len(without):.0%} of options that do not -> aim for similar shares")
+bare = [q["id"] for q in ok if sorted(k for k, x in enumerate(q["options"]) if not REASON.search(x)) == sorted(q["correct"])]
+print(f"Answer is exactly the options with no reason clause: {len(bare)} {bare[:15]} -> keep near 0")
 
 lonely = [q["id"] for q in one if len(q["options"][q["correct"][0]]) > 1.25 * max(len(x) for k, x in enumerate(q["options"]) if k != q["correct"][0])]
 print(f"Correct answer >25% longer than every distractor: {len(lonely)} {lonely[:15]}")

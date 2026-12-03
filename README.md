@@ -18,7 +18,7 @@ It covers seven exam profiles, with a timed mock exam for each. All 1,246 questi
 
 These are **not real exam questions** and are not endorsed by Anthropic. Check your exam's guide before relying on them:
 
-- The five 200-question banks were written and reviewed by AI agents from the public exam guides and Anthropic's documentation (see [banks/README.md](banks/README.md)). 25 were first marked `unverified`; after a check against sources on 1 December 2026, two still are (`ccdv-p:172`, `ccar-f:049`). The quiz does not label them. The review logs record what supports each of the others, including a few that rest on third-party pages or on inference.
+- The five 200-question banks were written and reviewed by AI agents from the public exam guides and Anthropic's documentation (see [banks/README.md](banks/README.md)). 25 were first marked `unverified`; after a check against sources on 1 December 2026, two still were (`ccdv-p:172`, `ccar-f:049`). `ccdv-p:172` was reworded on 2 December so that it rests only on cited sources, which leaves `ccar-f:049`. The quiz does not label it. The review logs record what supports each of the others, including a few that rest on third-party pages or on inference.
 - `ccdv-p-hard` is a harder set for the Developer – Professional exam: long scenarios where two options sound right and one stated fact rules the runner-up out, often with numbers to read (rate-limit headers, usage fields, cost per task). Claude wrote it from facts the `ccdv-p` bank already cites. Two separate reviewer agents then answered every question without seeing the key (69 of 70 matched, and the one miss turned out to be the reviewer's error) and checked the facts against the docs; the 23 fixes are in its `review-log.jsonl`. It holds exactly one mock's worth, so after `/quiz-exam ccdv-p-hard`, every `/quiz-mock` uses all 70 questions, in a new order.
 - The **domain weights of the July profile are unofficial**, taken from a third-party prep site. They only affect how a July mock is split.
 
@@ -32,7 +32,7 @@ In a Claude Code terminal session:
 
 Answer `y` to add the marketplace, pick a scope (user scope first), and set the `every` option if you like. The next task you start shows a question.
 
-From a local copy instead: `claude plugin marketplace add ./task-quiz`, then `/plugin install task-quiz@task-quiz`.
+From a local clone instead: `git clone https://github.com/Nomad06/claude-knowledge-quiz-mod`, then from inside it run `claude plugin marketplace add .` and `/plugin install task-quiz@task-quiz`.
 
 ## Using it
 

@@ -79,7 +79,6 @@ describe('exam registry', () => {
     expect(q?.sources?.length).toBeGreaterThan(0)
     // Only the questions the sources don't settle are still marked.
     expect(EXAMS.flatMap(e => questionsFor(e.id)).filter(one => one.unverified).map(one => one.id)).toEqual([
-      'ccdv-p:172',
       'ccar-f:049',
     ])
   })
